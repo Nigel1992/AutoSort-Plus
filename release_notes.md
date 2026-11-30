@@ -1,3 +1,26 @@
+## AutoSort+ v1.4.2
+
+### 🧠 OpenAI GPT-5+ & reasoning model compatibility
+
+- **`max_tokens` fixed:** OpenAI requests now send `max_completion_tokens`, which GPT-5, o-series and newer models require. This fixes `Unsupported parameter: 'max_tokens' ... Use 'max_completion_tokens' instead.` during email sorting and API connection tests.
+- **Automatic parameter fallback:** If a model rejects another parameter (for example a non-default `temperature`), AutoSort+ retries without it. Older models that only accept `max_tokens` still work.
+- **Reasoning room:** Increased the OpenAI completion budget so reasoning models have room for hidden reasoning before returning a folder label.
+- **Connection test:** The OpenAI test in Settings uses the same compatibility logic.
+
+### 📦 Installation in Thunderbird
+
+1. Download the attached `autosortplus.xpi` file.
+2. Open Thunderbird → Menu (☰) → **Add-ons and Themes**.
+3. Gear icon → **Install Add-on From File...**
+4. Select the downloaded `.xpi` file.
+5. Click **Add** and restart Thunderbird if prompted.
+
+### 🔗 Related
+
+- Fixes #28
+
+---
+
 ## AutoSort+ v1.4.1
 
 ### 🔔 Gemini quota handling, key tools & completion sound

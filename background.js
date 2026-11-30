@@ -839,6 +839,59 @@ function getGeminiRetryDelayMs(response, errorData, retryAttempt) {
     return Math.min(60000, 10000 * Math.pow(2, retryAttempt));
 }
 
+// OpenAI's newer models (GPT-5+, o-series) reject `max_tokens` and non-default
+// `temperature` values. Use `max_completion_tokens` by default and retry with
+// the provider-reported unsupported parameter removed, so both older and newer
+// models work without hard-coding model names.
+async function openAiChatCompletion(apiKey, model, prompt, maxTokens = 1024) {
+    const url = 'https://api.openai.com/v1/chat/completions';
+    const headers = {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`
+    };
+    const body = {
+        model,
+        messages: [{ role: 'user', content: prompt }],
+        max_completion_tokens: maxTokens,
+        temperature: 0.2
+    };
+
+    const send = () => fetch(url, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(body)
+    });
+
+    let response = await send();
+
+    for (let attempt = 0; attempt < 2 && !response.ok; attempt++) {
+        let errorText = '';
+        try { errorText = await response.clone().text(); } catch (e) { /* ignore */ }
+        const lower = errorText.toLowerCase();
+        if (!lower) break;
+        const unsupported = /unsupported|not supported|does not support|only the default/.test(lower);
+
+        if ('temperature' in body && lower.includes('temperature') && unsupported) {
+            console.warn('OpenAI model does not support temperature; retrying without it.');
+            delete body.temperature;
+            response = await send();
+            continue;
+        }
+
+        if ('max_completion_tokens' in body && lower.includes('max_completion_tokens') && unsupported) {
+            console.warn('OpenAI model does not support max_completion_tokens; retrying with max_tokens.');
+            delete body.max_completion_tokens;
+            body.max_tokens = maxTokens;
+            response = await send();
+            continue;
+        }
+
+        break;
+    }
+
+    return response;
+}
+
 // Function to analyze email content using AI
 async function analyzeEmailContent(emailContent, notify) {
     // `notify(title, message)` routes status updates to a custom sink when
@@ -1071,19 +1124,11 @@ async function analyzeEmailContent(emailContent, notify) {
                 "Analyzing email content with OpenAI..."
             );
 
-            response = await fetch('https://api.openai.com/v1/chat/completions', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${apiKeyToUse}`
-                },
-                body: JSON.stringify({
-                    model: settings.providerModel || 'gpt-4o-mini',
-                    messages: [{ role: 'user', content: prompt }],
-                    max_tokens: 50,
-                    temperature: 0.2
-                })
-            });
+            response = await openAiChatCompletion(
+                apiKeyToUse,
+                settings.providerModel || 'gpt-4o-mini',
+                prompt
+            );
 
         } else if (provider === 'anthropic') {
             console.log("Making API request to Anthropic...");

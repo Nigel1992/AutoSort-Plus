@@ -1113,18 +1113,39 @@ document.addEventListener('DOMContentLoaded', async function() {
                     })
                 });
             } else if (provider === 'openai') {
+                const openAiHeaders = {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${apiKey}`
+                };
+                const openAiBody = {
+                    model: modelFor('openai'),
+                    messages: [{ role: 'user', content: 'Test' }],
+                    max_completion_tokens: 64
+                };
                 response = await fetch('https://api.openai.com/v1/chat/completions', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${apiKey}`
-                    },
-                    body: JSON.stringify({
-                        model: modelFor('openai'),
-                        messages: [{ role: 'user', content: 'Test' }],
-                        max_tokens: 10
-                    })
+                    headers: openAiHeaders,
+                    body: JSON.stringify(openAiBody)
                 });
+
+                // Older OpenAI models only accept `max_tokens`. If the API
+                // reports that `max_completion_tokens` is unsupported, retry.
+                if (!response.ok) {
+                    let errorText = '';
+                    try { errorText = await response.clone().text(); } catch (e) { /* ignore */ }
+                    if (/max_completion_tokens/i.test(errorText) &&
+                        /unsupported|not supported|does not support/i.test(errorText)) {
+                        response = await fetch('https://api.openai.com/v1/chat/completions', {
+                            method: 'POST',
+                            headers: openAiHeaders,
+                            body: JSON.stringify({
+                                model: modelFor('openai'),
+                                messages: [{ role: 'user', content: 'Test' }],
+                                max_tokens: 64
+                            })
+                        });
+                    }
+                }
             } else if (provider === 'anthropic') {
                 response = await fetch('https://api.anthropic.com/v1/messages', {
                     method: 'POST',

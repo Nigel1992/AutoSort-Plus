@@ -14,7 +14,7 @@
 <img width="120" height="120" alt="AutoSort+ Logo" src="https://github.com/user-attachments/assets/32e8e1fb-7cb0-4b65-9bcc-e1cf693bf5e5" />
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Version](https://img.shields.io/badge/version-1.4.1-blue.svg)](https://github.com/Nigel1992/AutoSort-Plus/releases)
+[![Version](https://img.shields.io/badge/version-1.4.2-blue.svg)](https://github.com/Nigel1992/AutoSort-Plus/releases)
 [![Thunderbird](https://img.shields.io/badge/Thunderbird-78.0%2B-0a84ff.svg)](https://www.thunderbird.net/)
 [![Development Status](https://img.shields.io/badge/status-active-success)](https://github.com/Nigel1992/AutoSort-Plus)
 
@@ -518,6 +518,13 @@ You can also manually label emails without AI analysis:
 ---
 
 ## 📝 Changelog
+
+### 🎉 v1.4.2 (2026-11-30) - OpenAI GPT-5+ & Reasoning Model Support
+
+- ✅ OpenAI requests now use `max_completion_tokens` instead of the removed `max_tokens` parameter, fixing `Unsupported parameter: 'max_tokens'` on GPT-5, o-series and newer models
+- ✅ Automatic fallback removes unsupported parameters (e.g. non-default `temperature`) and retries; older models that require `max_tokens` still work
+- ✅ "Test API Connection" applies the same compatibility handling for OpenAI
+- ✅ Larger OpenAI output budget leaves room for reasoning tokens before the folder label is returned
 
 ### 🎉 v1.4.1 (2026-10-19) - Gemini Quota Handling, Key Tools & Completion Sound
 

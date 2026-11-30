@@ -34,7 +34,7 @@ pre{background:#0b0d0f;padding:12px;border-radius:8px;color:#d7e9c7}
 <p class="lead">AI-powered email organization that adapts to your workflow. Choose from cloud providers (Gemini, OpenAI, Anthropic, Groq, Mistral) or run a <strong>local Ollama</strong> or <strong>LM Studio</strong> model and let AutoSort+ automatically move emails to the right folders.</p>
 
 <div class="badges">
-<a href="https://github.com/Nigel1992/AutoSort-Plus/releases"><img src="https://img.shields.io/badge/Version-1.4.1-blue?style=for-the-badge" alt="Version"></a>
+<a href="https://github.com/Nigel1992/AutoSort-Plus/releases"><img src="https://img.shields.io/badge/Version-1.4.2-blue?style=for-the-badge" alt="Version"></a>
 <a href="https://www.thunderbird.net/"><img src="https://img.shields.io/badge/Thunderbird-78.0+-0A84FF?style=for-the-badge&logo=thunderbird&logoColor=white" alt="Thunderbird"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="License"></a>
 </div>
@@ -70,21 +70,19 @@ AutoSort+ transforms your email workflow by automatically organizing messages in
 
 ---
 
-## 🎉 Latest Release: v1.4.1
+## 🎉 Latest Release: v1.4.2
 
 <div class="release-banner" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); margin: 20px 0;" markdown="1">
 
-### 🚀 Release v1.4.1
+### 🚀 Release v1.4.2
 
-**Summary:** Gemini quota-aware retries and usage tracking, improved key tools, per-key countdowns, and optional batch completion sound.
+**Summary:** OpenAI GPT-5+ and reasoning-model compatibility. Requests now use `max_completion_tokens` and automatically fall back when a model rejects parameters such as `temperature`.
 
 #### 🛠️ Notable Changes
-- ✅ **Gemini 429 handling:** Honor Google's retry delay and retry up to five times; failed responses don't increment the local usage counter.
-- ✅ **Per-key countdown:** Each key's 24-hour timer starts only when that key reaches the add-on's 20-request cap; keys remain independent.
-- ✅ **Accurate parallel counters:** Reserve each key's remaining daily slots before concurrent requests; failed requests release reservations, preventing counters from exceeding 20/20.
-- ✅ **Automatic usage refresh:** Reconcile counters every 10 seconds and show a live per-key countdown in Settings, with optional reset notifications.
-- ✅ **Gemini key tools:** Test all keys, reveal/hide each key, and remove usage cards immediately when removing keys.
-- ✅ **Completion sound:** Optional longer chime after a batch finishes.
+- ✅ **GPT-5+ / o-series fixed:** OpenAI requests no longer send `max_tokens`, which newer models reject.
+- ✅ **Automatic fallback:** Unsupported parameters are removed and the request is retried; older models that only accept `max_tokens` still work.
+- ✅ **Connection test:** The OpenAI test in Settings uses the same compatibility logic.
+- ✅ **Reasoning room:** The completion budget leaves space for hidden reasoning tokens before the folder label is returned.
 
 </div>
 
@@ -449,6 +447,6 @@ See [LICENSE](https://github.com/Nigel1992/AutoSort-Plus/blob/main/LICENSE) for 
 
 ![Thunderbird](https://img.shields.io/badge/Thunderbird-78.0+-0A84FF?style=flat-square&logo=thunderbird&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
-![Version](https://img.shields.io/badge/Version-1.4.1-blue?style=flat-square)
+![Version](https://img.shields.io/badge/Version-1.4.2-blue?style=flat-square)
 
 </div>

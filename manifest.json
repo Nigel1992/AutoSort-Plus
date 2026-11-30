@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "AutoSort+",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "description": "Automatically sort and label your emails with custom rules using AI (includes Ollama and LM Studio local support)",
   "author": "Nigel Hagen",
   "applications": {
